@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Kyber AI</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Highlight.js & Marked -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        kyber: {
+                            bg: '#131314',
+                            sidebar: '#1e1f20',
+                            card: '#282a2c',
+                            cardHover: '#333538',
+                            border: '#444746',
+                            accent: '#a8c7fa',
+                            accentHover: '#8ab4f8',
+                            textPrimary: '#e3e3e3',
+                            textSecondary: '#c4c7c5',
+                            userBubble: '#2b2d30'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        html, body {
+            background-color: #131314;
+            color: #e3e3e3;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            scroll-behavior: smooth;
+        }
+
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: #131314; }
+        ::-webkit-scrollbar-thumb { background: #333538; border-radius: 9999px; transition: background 0.3s ease; }
+
+        @keyframes pulseDot {
+            0%, 100% { opacity: 0.3; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.1); }
+        }
+        .dot-pulse span {
+            display: inline-block; width: 7px; height: 7px;
+            border-radius: 50%; background-color: #a8c7fa;
+            animation: pulseDot 1.4s infinite ease-in-out;
+        }
+        .dot-pulse span:nth-child(2) { animation-delay: 0.2s; }
+        .dot-pulse span:nth-child(3) { animation-delay: 0.4s; }
+
+        /* Плавные анимации средней скорости без размытия */
+        @keyframes bubbleFadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .smooth-bubble-enter {
+            animation: bubbleFadeUp 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .plain-stream-text {
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        @keyframes backdropSmoothIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes modalSmoothIn {
+            from { opacity: 0; transform: translateY(14px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .modal-backdrop {
+            background-color: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(8px);
+            animation: backdropSmoothIn 0.3s ease-out forwards;
+        }
+        .modal-backdrop > div {
+            animation: modalSmoothIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes dropdownSmoothIn {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .smooth-dropdown {
+            animation: dropdownSmoothIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes toastSmoothIn {
+            from { opacity: 0; transform: translate(-50%, -14px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+        .smooth-toast {
+            animation: toastSmoothIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .markdown-body p { margin-bottom: 0.75rem; line-height: 1.6; }
+        .markdown-body p:last-child { margin-bottom: 0; }
+        .markdown-body pre {
+            background: #131314; border: 1px solid #444746;
+            border-radius: 12px; padding: 0.85rem; margin: 0.75rem 0; overflow-x: auto;
+        }
+        .markdown-body code {
+            font-family: monospace; background: rgba(255,255,255,0.1);
+            padding: 2px 6px; border-radius: 4px; font-size: 0.9em;
+        }
+        .markdown-body pre code { background: transparent; padding: 0; }
+        .markdown-body ul { list-style-type: disc; margin-left: 1.25rem; margin-bottom: 0.75rem; }
+        .markdown-body ol { list-style-type: decimal; margin-left: 1.25rem; margin-bottom: 0.75rem; }
+        .markdown-body h1, .markdown-body h2, .markdown-body h3 {
+            font-weight: 600; margin-top: 1rem; margin-bottom: 0.5rem; color: #ffffff;
+        }
+    </style>
+</head>
+<body class="h-screen flex flex-col md:flex-row antialiased overflow-hidden relative">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden items-center p-3.5 w-[90%] max-w-sm bg-kyber-sidebar border border-kyber-border text-kyber-textPrimary rounded-2xl shadow-2xl space-x-3 smooth-toast">
+        <div class="p-2 bg-blue-500/20 text-kyber-accent rounded-xl shrink-0">
+            <i class="fa-solid fa-circle-info text-base"></i>
+        </div>
+        <div class="flex-1 text-xs leading-snug" id="toast-message">Уведомление</div>
+        <button type="button" id="toast-close-btn" class="text-kyber-textSecondary hover:text-white p-1 transition duration-200">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+    </div>
+
+    <!-- Sidebar Overlay -->
+    <div id="sidebar-overlay" class="fixed inset-0 bg-black/60 z-20 hidden md:hidden transition-opacity duration-300"></div>
+
+    <!-- Sidebar (3 Lines Menu) -->
+    <aside id="sidebar" class="fixed md:static inset-y-0 left-0 z-30 w-72 bg-kyber-sidebar border-r border-kyber-border/40 flex-col justify-between hidden md:flex shadow-2xl transition-all duration-300">
+        <div class="p-4 flex flex-col h-full overflow-y-auto">
+            <div class="flex items-center justify-between mb-4 px-2">
+                <span class="font-bold text-lg text-white">Меню Kyber</span>
+                <button type="button" id="sidebar-close-btn" class="md:hidden text-kyber-textSecondary hover:text-white p-2 rounded-lg hover:bg-kyber-card transition duration-300">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- User Auth Card -->
+            <div class="mb-5 bg-kyber-card border border-kyber-border/80 rounded-2xl p-4 transition-all duration-300">
+                <div id="auth-logged-in" class="hidden">
+                    <div class="flex items-center space-x-3 mb-3">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-blue-600 to-kyber-accent flex items-center justify-center font-bold text-white text-lg shadow-md shrink-0" id="user-avatar-letter">
+                            U
+                        </div>
+                        <div class="overflow-hidden flex-1">
+                            <div class="text-sm font-semibold text-white truncate" id="user-display-nickname">Ник</div>
+                            <div class="text-[11px] text-kyber-textSecondary truncate" id="user-display-email">email@gmail.com</div>
+                            <div class="mt-1 flex flex-wrap gap-1" id="user-badge-container"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-2">
+                        <button type="button" id="admin-panel-btn" class="w-full hidden py-2 px-3 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 rounded-xl text-xs font-semibold transition duration-300 flex items-center justify-center space-x-1.5">
+                            <i class="fa-solid fa-shield-halved"></i>
+                            <span>Админ панель</span>
+                        </button>
+
+                        <button type="button" id="logout-btn" class="w-full py-2 px-3 bg-kyber-sidebar hover:bg-kyber-cardHover text-kyber-textPrimary border border-kyber-border/60 rounded-xl text-xs font-medium transition duration-300">
+                            Выйти из аккаунта
+                        </button>
+
+                        <button type="button" id="delete-account-btn" class="w-full py-1.5 px-3 bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 rounded-xl text-[11px] font-medium transition duration-300">
+                            Удалить аккаунт навсегда
+                        </button>
+                    </div>
+                </div>
+
+                <div id="auth-forms">
+                    <div class="flex border-b border-kyber-border/60 mb-3">
+                        <button type="button" id="tab-login-btn" class="flex-1 pb-2 text-xs font-semibold text-kyber-accent border-b-2 border-kyber-accent transition-all duration-300">Вход</button>
+                        <button type="button" id="tab-register-btn" class="flex-1 pb-2 text-xs font-semibold text-kyber-textSecondary transition-all duration-300">Регистрация</button>
+                    </div>
+
+                    <form id="login-form" class="space-y-2.5">
+                        <input type="text" id="login-email" placeholder="Никнейм или Gmail" required class="w-full bg-kyber-sidebar border border-kyber-border/80 text-white rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-kyber-accent transition duration-300">
+                        <input type="password" id="login-password" placeholder="Пароль" required class="w-full bg-kyber-sidebar border border-kyber-border/80 text-white rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-kyber-accent transition duration-300">
+                        <button type="submit" class="w-full py-2 bg-kyber-accent hover:bg-kyber-accentHover active:scale-[0.98] text-slate-950 font-bold rounded-xl text-xs transition duration-300 shadow">
+                            Войти
+                        </button>
+                    </form>
+
+                    <form id="register-form" class="space-y-2.5 hidden">
+                        <input type="text" id="reg-nickname" placeholder="Никнейм" required class="w-full bg-kyber-sidebar border border-kyber-border/80 text-white rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-kyber-accent transition duration-300">
+                        <input type="email" id="reg-email" placeholder="Gmail" required class="w-full bg-kyber-sidebar border border-kyber-border/80 text-white rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-kyber-accent transition duration-300">
+                        <input type="password" id="reg-password" placeholder="Пароль" required class="w-full bg-kyber-sidebar border border-kyber-border/80 text-white rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-kyber-accent transition duration-300">
+                        <button type="submit" class="w-full py-2 bg-kyber-accent hover:bg-kyber-accentHover active:scale-[0.98] text-slate-950 font-bold rounded-xl text-xs transition duration-300 shadow">
+                            Создать аккаунт
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- New Chat Button -->
+            <button type="button" id="new-chat-btn" class="flex items-center space-x-3 w-full bg-kyber-card hover:bg-kyber-cardHover active:scale-[0.98] border border-kyber-border/60 text-kyber-textPrimary px-4 py-3 rounded-2xl transition duration-300 shadow-sm mb-4">
+                <i class="fa-solid fa-plus text-kyber-accent"></i>
+                <span class="font-medium text-sm">Новый чат</span>
+            </button>
+
+            <!-- Recent Chats List -->
+            <div class="flex-1 overflow-y-auto space-y-1 pr-1">
+                <div class="text-xs font-semibold text-kyber-textSecondary px-3 py-1 uppercase tracking-wider">Недавние чаты</div>
+                <div id="history-list" class="space-y-1"></div>
+            </div>
+        </div>
+
+        <div class="p-4 border-t border-kyber-border/40 text-xs text-kyber-textSecondary">
+            <a href="https://t.me/Kyberproject" target="_blank" rel="noopener noreferrer" class="flex items-center space-x-3 px-3 py-2 rounded-xl hover:bg-kyber-card transition duration-300">
+                <i class="fa-brands fa-telegram text-sky-400 text-sm"></i>
+                <span>Поддержка @Kyberproject</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 flex flex-col h-full bg-kyber-bg relative overflow-hidden w-full">
+        <!-- Header -->
+        <header class="h-16 border-b border-kyber-border/30 px-4 md:px-8 flex items-center justify-between bg-kyber-bg/90 backdrop-blur z-10 w-full shrink-0">
+            <div class="flex items-center space-x-3">
+                <button type="button" id="sidebar-toggle-btn" class="md:hidden text-kyber-textSecondary hover:text-white p-2 rounded-lg hover:bg-kyber-card transition duration-300" title="Меню">
+                    <i class="fa-solid fa-bars text-lg"></i>
+                </button>
+                
+                <div class="flex items-center space-x-3">
+                    <span class="font-bold text-lg text-white tracking-wide">KyberAI</span>
+
+                    <div class="relative">
+                        <button type="button" id="model-selector-btn" class="flex items-center space-x-2 text-xs font-semibold text-white bg-kyber-card hover:bg-kyber-cardHover border border-kyber-border/80 px-3.5 py-1.5 rounded-full transition duration-300 shadow-md">
+                            <span id="current-model-title" class="flex items-center space-x-1">
+                                <span id="model-name-text">Free</span>
+                                <i id="model-bolt-icon" class="fa-solid fa-bolt text-amber-300 text-[11px] hidden"></i>
+                            </span>
+                            <i class="fa-solid fa-chevron-down text-[9px] text-kyber-textSecondary"></i>
+                        </button>
+
+                        <div id="model-dropdown" class="absolute left-0 mt-2 w-56 bg-kyber-sidebar border border-kyber-border/80 rounded-2xl shadow-2xl hidden z-30 py-2 smooth-dropdown">
+                            <button type="button" id="model-free-btn" class="w-full text-left px-4 py-2.5 hover:bg-kyber-card transition duration-200 flex items-center justify-between text-xs">
+                                <span class="text-white font-medium">Free</span>
+                                <i id="check-free" class="fa-solid fa-check text-kyber-accent"></i>
+                            </button>
+                            <button type="button" id="model-pro-btn" class="w-full text-left px-4 py-2.5 hover:bg-kyber-card transition duration-200 flex items-center justify-between text-xs">
+                                <div class="flex items-center space-x-1.5">
+                                    <span class="text-white font-semibold">Pro ⚡</span>
+                                    <span id="pro-price-badge" class="text-[10px] bg-blue-500/20 text-blue-400 border border-blue-500/30 px-1.5 py-0.5 rounded-md">150 ₽</span>
+                                </div>
+                                <i id="check-pro" class="fa-solid fa-check text-kyber-accent hidden"></i>
+                            </button>
+                            <button type="button" id="model-promax-btn" class="w-full text-left px-4 py-2.5 hover:bg-kyber-card transition duration-200 flex items-center justify-between text-xs">
+                                <div class="flex items-center space-x-1.5">
+                                    <span class="text-amber-300 font-semibold">Pro Max 🔥</span>
+                                    <span id="promax-price-badge" class="text-[10px] bg-amber-500/20 text-amber-300 border border-amber-500/30 px-1.5 py-0.5 rounded-md">599 ₽</span>
+                                </div>
+                                <i id="check-promax" class="fa-solid fa-check text-amber-300 hidden"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Chat View Area -->
+        <div id="chat-scroll-area" class="flex-1 overflow-y-auto px-4 md:px-12 py-6 max-w-4xl w-full mx-auto scroll-smooth">
+            <div id="welcome-view" class="h-full flex flex-col items-center justify-center text-center my-auto py-8 smooth-bubble-enter">
+                <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-blue-600 to-kyber-accent flex items-center justify-center font-bold text-3xl text-white shadow-2xl mb-5 transition-transform duration-500 hover:scale-105">
+                    K
+                </div>
+                <h1 class="text-2xl md:text-4xl font-bold text-white mb-3 tracking-tight">
+                    Чем я могу помочь вам сегодня?
+                </h1>
+                <p class="text-kyber-textSecondary max-w-md text-sm md:text-base">
+                    Задавайте любые вопросы — KyberAI ответит точно, быстро и по делу.
+                </p>
+            </div>
+
+            <div id="messages-container" class="space-y-5 pb-6 hidden"></div>
+        </div>
+
+        <!-- Sticky Chat Input -->
+        <div class="p-3 md:px-12 bg-kyber-bg z-10 max-w-4xl w-full mx-auto shrink-0">
+            <div class="relative bg-kyber-sidebar border border-kyber-border/80 focus-within:border-kyber-accent/80 rounded-3xl p-3 shadow-2xl transition duration-300">
+                <textarea 
+                    id="chat-input" 
+                    rows="1" 
+                    placeholder="Введите запрос..." 
+                    class="w-full bg-transparent text-kyber-textPrimary placeholder-kyber-textSecondary text-sm md:text-base focus:outline-none resize-none max-h-36 px-2 pt-1"></textarea>
+
+                <div class="flex items-center justify-between pt-2 px-1 border-t border-kyber-border/30 mt-2">
+                    <div class="flex items-center space-x-1">
+                        <button type="button" id="attach-btn" class="p-2 text-kyber-textSecondary hover:text-white rounded-full hover:bg-kyber-card transition duration-300" title="Прикрепить файл">
+                            <i class="fa-solid fa-paperclip text-sm"></i>
+                        </button>
+                    </div>
+
+                    <button 
+                        type="button"
+                        id="send-btn" 
+                        class="w-10 h-10 bg-kyber-accent hover:bg-kyber-accentHover active:scale-95 text-slate-950 font-bold rounded-full transition duration-300 shadow-md flex items-center justify-center cursor-pointer">
+                        <i class="fa-solid fa-arrow-up text-sm"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="text-center text-[11px] text-kyber-textSecondary/60 mt-2">
+                KyberAI. Проверяйте важную информацию.
+            </div>
+        </div>
+    </main>
+
+    <!-- Pro / Pro Max Subscription Modal -->
+    <div id="pro-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop hidden">
+        <div class="bg-kyber-sidebar border border-kyber-border rounded-3xl max-w-lg w-full p-6 md:p-8 shadow-2xl relative">
+            <button type="button" id="pro-modal-close-btn" class="absolute top-5 right-5 text-kyber-textSecondary hover:text-white p-2 rounded-full hover:bg-kyber-card transition duration-300">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+
+            <div class="flex items-center space-x-3 mb-4">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-blue-600 to-kyber-accent flex items-center justify-center font-bold text-xl text-white shadow-lg">
+                    K
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold text-white" id="pro-modal-title">Kyber Pro ⚡</h3>
+                    <p class="text-xs text-kyber-accent font-medium" id="pro-modal-subtitle">Премиальный доступ к ИИ</p>
+                </div>
+            </div>
+
+            <div class="bg-kyber-card border border-kyber-border/80 rounded-2xl p-4 my-4 flex items-baseline justify-between">
+                <div>
+                    <span class="text-3xl font-extrabold text-white" id="pro-modal-price">150 ₽</span>
+                    <span class="text-sm text-kyber-textSecondary"> / месяц</span>
+                </div>
+                <span class="text-xs bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-semibold px-2.5 py-1 rounded-full" id="pro-modal-tag">
+                    Популярный
+                </span>
+            </div>
+
+            <div class="space-y-3 my-6 text-sm text-kyber-textSecondary" id="pro-modal-features">
+                <div>• <b>Модель Pro:</b> Глубокий анализ и точные ответы.</div>
+                <div>• <b>Программирование:</b> Экспертный код на <b>C++, HTML, Java, Python</b>.</div>
+                <div>• <b>Безлимит:</b> Отсутствие дневных лимитов и высокая скорость.</div>
+            </div>
+
+            <button type="button" id="telegram-buy-btn" class="w-full py-3.5 px-4 bg-kyber-accent hover:bg-kyber-accentHover active:scale-[0.98] text-slate-950 font-bold rounded-2xl transition duration-300 shadow-xl flex items-center justify-center space-x-2 text-sm">
+                <i class="fa-brands fa-telegram text-base"></i>
+                <span id="telegram-buy-text">Купить за 150 ₽ в Telegram (@Kyberproject)</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Admin Panel Modal -->
+    <div id="admin-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop hidden">
+        <div class="bg-kyber-sidebar border border-amber-500/40 rounded-3xl max-w-lg w-full p-6 md:p-8 shadow-2xl relative">
+            <button type="button" id="admin-modal-close-btn" class="absolute top-5 right-5 text-kyber-textSecondary hover:text-white p-2 rounded-full hover:bg-kyber-card transition duration-300">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+
+            <div class="flex items-center justify-between mb-4 pr-8">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-2xl bg-amber-500/20 text-amber-400 border border-amber-500/40 flex items-center justify-center font-bold text-xl shadow-lg">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-white">Админ Панель</h3>
+                        <p class="text-xs text-amber-400 font-medium">Зарегистрировано аккаунтов: <span id="admin-users-count">0</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="my-4 max-h-72 overflow-y-auto space-y-3 pr-1" id="admin-users-list"></div>
+
+            <button type="button" id="admin-modal-exit-btn" class="w-full mt-4 py-2.5 bg-kyber-card hover:bg-kyber-cardHover text-white font-medium rounded-xl text-xs transition duration-300">
+                Закрыть панель
+            </button>
+        </div>
+    </div>
+
+    <!-- Application Script -->
+    <script>
+        // =========================================================================
+        // API-КЛЮЧ BAZAARLINK ПОДКЛЮЧЁН
+        // =========================================================================
+        const GEMINI_API_KEY = "sk-bl-Pp7yaOtZ8O103dRZ78alec5pwRnuFLRt6odcM_VyxIpJel8i";
+        const BAZAARLINK_BASE_URL = "https://api.bazaarlink.ai/v1";
+        const GROQ_BASE_URL = "https://api.groq.com/openai/v1";
+        const KIMI_BASE_URL = "https://api.moonshot.cn/v1";
+        const MISTRAL_BASE_URL = "https://api.mistral.ai/v1";
+        const OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1";
+        const OPENAI_COMPATIBLE_BASE_URL = "https://api.openai.com/v1";
+
+        const RESET_VERSION_KEY = "kyber_reset_done_v1";
+        const ADMIN_ACCOUNT = {
+            nickname: 'semetei',
+            email: 'robloxsemetei@gmail.com',
+            password: 'dodik2013',
+            isPro: true,
+            isProMax: true,
+            isAdmin: true
+        };
+
+        let currentModel = 'free';
+        let chatHistory = [];
+        let activeChatId = null;
+        let toastTimer = null;
+        let isGenerating = false;
+
+        // Одноразовый сброс старых аккаунтов и старых данных
+        if (!localStorage.getItem(RESET_VERSION_KEY)) {
+            Object.keys(localStorage).forEach(function(key) {
+                if (key.startsWith('kyber_')) {
+                    localStorage.removeItem(key);
+                }
+            });
+            localStorage.setItem(RESET_VERSION_KEY, '1');
+        }
+
+        let registeredUsers = JSON.parse(localStorage.getItem('kyber_registered_users'));
+        if (!Array.isArray(registeredUsers) || registeredUsers.length === 0) {
+            registeredUsers = [Object.assign({}, ADMIN_ACCOUNT)];
+            localStorage.setItem('kyber_registered_users', JSON.stringify(registeredUsers));
+        }
+
+        let savedSessionEmail = localStorage.getItem('kyber_current_user_email');
+        let currentUser = savedSessionEmail ? registeredUsers.find(u => u.email === savedSessionEmail) || null : null;
+
+        function getChatsStorageKey() {
+            return currentUser ? 'kyber_chats_' + currentUser.email : 'kyber_chats_guest';
+        }
+
+        function loadChatsFromDB() {
+            chatHistory = JSON.parse(localStorage.getItem(getChatsStorageKey())) || [];
+            activeChatId = chatHistory.length > 0 ? chatHistory[0].id : null;
+            renderHistoryList();
+            if (activeChatId) {
+                selectChat(activeChatId, false);
+            } else {
+                document.getElementById('messages-container').innerHTML = '';
+                document.getElementById('welcome-view').classList.remove('hidden');
+                document.getElementById('messages-container').classList.add('hidden');
+            }
+        }
+
+        function saveChatsToDB() {
+            localStorage.setItem(getChatsStorageKey(), JSON.stringify(chatHistory));
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            if (typeof marked !== 'undefined' && typeof hljs !== 'undefined') {
+                marked.setOptions({
+                    breaks: true,
+                    highlight: function(code, lang) {
+                        if (lang && hljs.getLanguage(lang)) {
+                            return hljs.highlight(code, { language: lang }).value;
+                        }
+                        return hljs.highlightAuto(code).value;
+                    }
+                });
+            }
+
+            updateAuthUI();
+            loadChatsFromDB();
+            initEventListeners();
+        });
+
+        function initEventListeners() {
+            document.getElementById('sidebar-toggle-btn').addEventListener('click', openSidebar);
+            document.getElementById('sidebar-close-btn').addEventListener('click', closeSidebar);
+            document.getElementById('sidebar-overlay').addEventListener('click', closeSidebar);
+
+            document.getElementById('model-selector-btn').addEventListener('click', function(e) {
+                e.stopPropagation();
+                document.getElementById('model-dropdown').classList.toggle('hidden');
+            });
+            document.addEventListener('click', function() {
+                document.getElementById('model-dropdown').classList.add('hidden');
+            });
+
+            document.getElementById('model-free-btn').addEventListener('click', function() { switchModel('free'); });
+            document.getElementById('model-pro-btn').addEventListener('click', function() { switchModel('pro'); });
+            document.getElementById('model-promax-btn').addEventListener('click', function() { switchModel('promax'); });
+
+            document.getElementById('tab-login-btn').addEventListener('click', function() { switchAuthTab('login'); });
+            document.getElementById('tab-register-btn').addEventListener('click', function() { switchAuthTab('register'); });
+            document.getElementById('login-form').addEventListener('submit', handleLogin);
+            document.getElementById('register-form').addEventListener('submit', handleRegister);
+            document.getElementById('logout-btn').addEventListener('click', logoutUser);
+            document.getElementById('delete-account-btn').addEventListener('click', deleteCurrentAccount);
+
+            document.getElementById('new-chat-btn').addEventListener('click', startNewChat);
+            document.getElementById('send-btn').addEventListener('click', sendMessage);
+            document.getElementById('attach-btn').addEventListener('click', function() {
+                showToast("Прикрепление файлов доступно на тарифах Pro и Pro Max.");
+            });
+            
+            const chatInput = document.getElementById('chat-input');
+            chatInput.addEventListener('input', function() { autoResizeTextarea(this); });
+            chatInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+
+            document.getElementById('pro-modal-close-btn').addEventListener('click', closeProModal);
+            document.getElementById('telegram-buy-btn').addEventListener('click', redirectToTelegramPro);
+            document.getElementById('admin-panel-btn').addEventListener('click', openAdminModal);
+            document.getElementById('admin-modal-close-btn').addEventListener('click', closeAdminModal);
+            document.getElementById('admin-modal-exit-btn').addEventListener('click', closeAdminModal);
+            document.getElementById('toast-close-btn').addEventListener('click', closeToast);
+        }
+
+        function openSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            sidebar.classList.remove('hidden');
+            sidebar.classList.add('flex');
+            overlay.classList.remove('hidden');
+        }
+
+        function closeSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            sidebar.classList.add('hidden');
+            sidebar.classList.remove('flex');
+            overlay.classList.add('hidden');
+        }
+
+        function switchAuthTab(tab) {
+            const loginForm = document.getElementById('login-form');
+            const regForm = document.getElementById('register-form');
+            const loginBtn = document.getElementById('tab-login-btn');
+            const regBtn = document.getElementById('tab-register-btn');
+
+            if (tab === 'login') {
+                loginForm.classList.remove('hidden');
+                regForm.classList.add('hidden');
+                loginBtn.className = "flex-1 pb-2 text-xs font-semibold text-kyber-accent border-b-2 border-kyber-accent transition-all duration-300";
+                regBtn.className = "flex-1 pb-2 text-xs font-semibold text-kyber-textSecondary transition-all duration-300";
+            } else {
+                loginForm.classList.add('hidden');
+                regForm.classList.remove('hidden');
+                regBtn.className = "flex-1 pb-2 text-xs font-semibold text-kyber-accent border-b-2 border-kyber-accent transition-all duration-300";
+                loginBtn.className = "flex-1 pb-2 text-xs font-semibold text-kyber-textSecondary transition-all duration-300";
+            }
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            const nickname = document.getElementById('reg-nickname').value.trim();
+            const email = document.getElementById('reg-email').value.trim().toLowerCase();
+            const password = document.getElementById('reg-password').value;
+
+            const userExists = registeredUsers.some(u => u.email === email || u.nickname.toLowerCase() === nickname.toLowerCase());
+            if (userExists) {
+                showToast("Этот аккаунт уже зарегистрирован! Повторно создать нельзя — войдите.");
+                switchAuthTab('login');
+                document.getElementById('login-email').value = email;
+                return;
+            }
+
+            const isAdminUser = (nickname.toLowerCase() === ADMIN_ACCOUNT.nickname && email === ADMIN_ACCOUNT.email);
+            const newUser = {
+                nickname: nickname,
+                email: email,
+                password: password,
+                isPro: isAdminUser,
+                isProMax: isAdminUser,
+                isAdmin: isAdminUser
+            };
+            registeredUsers.push(newUser);
+            localStorage.setItem('kyber_registered_users', JSON.stringify(registeredUsers));
+
+            currentUser = newUser;
+            localStorage.setItem('kyber_current_user_email', currentUser.email);
+
+            document.getElementById('register-form').reset();
+            updateAuthUI();
+            loadChatsFromDB();
+            showToast("Аккаунт успешно зарегистрирован!");
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const emailOrNick = document.getElementById('login-email').value.trim().toLowerCase();
+            const password = document.getElementById('login-password').value;
+
+            const user = registeredUsers.find(u => (u.email === emailOrNick || u.nickname.toLowerCase() === emailOrNick) && u.password === password);
+            if (!user) {
+                showToast("Неверный логин/Gmail или пароль!");
+                return;
+            }
+
+            currentUser = user;
+            localStorage.setItem('kyber_current_user_email', currentUser.email);
+
+            document.getElementById('login-form').reset();
+            updateAuthUI();
+            loadChatsFromDB();
+            showToast("С возвращением, " + user.nickname + "!");
+        }
+
+        function logoutUser() {
+            currentUser = null;
+            localStorage.removeItem('kyber_current_user_email');
+            updateAuthUI();
+            loadChatsFromDB();
+            showToast("Вы вышли из аккаунта.");
+        }
+
+        function deleteCurrentAccount() {
+            if (!currentUser) return;
+            const emailToDelete = currentUser.email;
+            registeredUsers = registeredUsers.filter(u => u.email !== emailToDelete);
+            localStorage.setItem('kyber_registered_users', JSON.stringify(registeredUsers));
+            localStorage.removeItem('kyber_chats_' + emailToDelete);
+            localStorage.removeItem('kyber_current_user_email');
+            currentUser = null;
+            updateAuthUI();
+            loadChatsFromDB();
+            showToast("Аккаунт и его чаты полностью удалены.");
+        }
+
+        function updateAuthUI() {
+            const loggedInView = document.getElementById('auth-logged-in');
+            const authFormsView = document.getElementById('auth-forms');
+            const adminBtn = document.getElementById('admin-panel-btn');
+            const proPriceBadge = document.getElementById('pro-price-badge');
+            const proMaxPriceBadge = document.getElementById('promax-price-badge');
+
+            if (currentUser) {
+                loggedInView.classList.remove('hidden');
+                authFormsView.classList.add('hidden');
+                document.getElementById('user-display-nickname').innerText = currentUser.nickname;
+                document.getElementById('user-display-email').innerText = currentUser.email;
+                document.getElementById('user-avatar-letter').innerText = currentUser.nickname.charAt(0).toUpperCase();
+
+                let badgesHtml = '';
+                if (currentUser.isProMax) {
+                    badgesHtml += '<span class="text-[10px] bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full font-semibold">Pro Max 🔥</span>';
+                } else if (currentUser.isPro) {
+                    badgesHtml += '<span class="text-[10px] bg-blue-500/20 text-blue-400 border border-blue-500/30 px-2 py-0.5 rounded-full font-semibold">Pro ⚡</span>';
+                } else {
+                    badgesHtml += '<span class="text-[10px] bg-kyber-sidebar text-kyber-textSecondary px-2 py-0.5 rounded-full">Free</span>';
+                }
+                if (currentUser.isAdmin) {
+                    badgesHtml += '<span class="text-[10px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full font-semibold">Админ</span>';
+                }
+                document.getElementById('user-badge-container').innerHTML = badgesHtml;
+
+                if (currentUser.isPro || currentUser.isProMax) {
+                    proPriceBadge.innerText = 'Доступно';
+                    proPriceBadge.className = 'text-[10px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-1.5 py-0.5 rounded-md';
+                } else {
+                    proPriceBadge.innerText = '150 ₽';
+                    proPriceBadge.className = 'text-[10px] bg-blue-500/20 text-blue-400 border border-blue-500/30 px-1.5 py-0.5 rounded-md';
+                }
+
+                if (currentUser.isProMax) {
+                    proMaxPriceBadge.innerText = 'Доступно';
+                    proMaxPriceBadge.className = 'text-[10px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-1.5 py-0.5 rounded-md';
+                } else {
+                    proMaxPriceBadge.innerText = '599 ₽';
+                    proMaxPriceBadge.className = 'text-[10px] bg-amber-500/20 text-amber-300 border border-amber-500/30 px-1.5 py-0.5 rounded-md';
+                }
+
+                if (currentUser.isAdmin) {
+                    adminBtn.classList.remove('hidden');
+                } else {
+                    adminBtn.classList.add('hidden');
+                }
+            } else {
+                loggedInView.classList.add('hidden');
+                authFormsView.classList.remove('hidden');
+                adminBtn.classList.add('hidden');
+                proPriceBadge.innerText = '150 ₽';
+                proMaxPriceBadge.innerText = '599 ₽';
+            }
+
+            if (currentModel === 'promax' && (!currentUser || !currentUser.isProMax)) {
+                applyModelVisuals('free');
+            } else if (currentModel === 'pro' && (!currentUser || (!currentUser.isPro && !currentUser.isProMax))) {
+                applyModelVisuals('free');
+            } else {
+                applyModelVisuals(currentModel);
+            }
+        }
+
+        function openAdminModal() {
+            if (!currentUser || !currentUser.isAdmin) {
+                showToast("Доступ только для администратора.");
+                return;
+            }
+            closeSidebar();
+            renderAdminUsersList();
+            document.getElementById('admin-modal').classList.remove('hidden');
+        }
+
+        function closeAdminModal() {
+            document.getElementById('admin-modal').classList.add('hidden');
+        }
+
+        function renderAdminUsersList() {
+            const listContainer = document.getElementById('admin-users-list');
+            document.getElementById('admin-users-count').innerText = registeredUsers.length;
+            listContainer.innerHTML = '';
+
+            if (registeredUsers.length === 0) {
+                listContainer.innerHTML = '<div class="text-xs text-kyber-textSecondary">Нет зарегистрированных аккаунтов.</div>';
+                return;
+            }
+
+            registeredUsers.forEach(function(user) {
+                const item = document.createElement('div');
+                item.className = 'bg-kyber-card p-3.5 rounded-2xl border border-kyber-border/70 text-xs space-y-2';
+                item.innerHTML = `
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="space-y-0.5 min-w-0">
+                            <div class="text-white font-semibold truncate">Ник: ${escapeHtml(user.nickname)}</div>
+                            <div class="text-[11px] text-kyber-textSecondary truncate">Gmail: ${escapeHtml(user.email)}</div>
+                            <div class="text-[11px] text-kyber-textSecondary">
+                                Статус: <span class="text-white font-medium">${user.isAdmin ? 'Админ' : 'Пользователь'}</span> ·
+                                Тариф: <span class="text-kyber-accent font-medium">${user.isProMax ? 'Pro Max 🔥' : (user.isPro ? 'Pro ⚡' : 'Free')}</span>
+                            </div>
+                        </div>
+                        <button type="button" class="delete-user-btn text-red-400 hover:text-red-300 p-1.5 shrink-0" data-email="${user.email}" title="Удалить аккаунт">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-3 gap-1.5 pt-1">
+                        <button type="button" class="admin-toggle-btn py-1.5 px-2 rounded-lg text-[11px] font-medium transition truncate ${user.isAdmin ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-kyber-sidebar text-kyber-textSecondary border border-kyber-border'}" data-email="${user.email}">
+                            ${user.isAdmin ? 'Админ ✓' : 'Дать админ'}
+                        </button>
+                        <button type="button" class="pro-toggle-btn py-1.5 px-2 rounded-lg text-[11px] font-medium transition truncate ${user.isPro ? 'bg-blue-500/20 text-sky-300 border border-blue-500/40' : 'bg-kyber-sidebar text-kyber-textSecondary border border-kyber-border'}" data-email="${user.email}">
+                            ${user.isPro ? 'Pro ✓' : 'Дать Pro'}
+                        </button>
+                        <button type="button" class="promax-toggle-btn py-1.5 px-2 rounded-lg text-[11px] font-medium transition truncate ${user.isProMax ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-kyber-sidebar text-kyber-textSecondary border border-kyber-border'}" data-email="${user.email}">
+                            ${user.isProMax ? 'Pro Max ✓' : 'Дать Max'}
+                        </button>
+                    </div>
+                `;
+                listContainer.appendChild(item);
+            });
+
+            listContainer.querySelectorAll('.admin-toggle-btn').forEach(function(btn) {
+                btn.addEventListener('click', function() { adminToggleField(this.getAttribute('data-email'), 'isAdmin'); });
+            });
+            listContainer.querySelectorAll('.pro-toggle-btn').forEach(function(btn) {
+                btn.addEventListener('click', function() { adminToggleField(this.getAttribute('data-email'), 'isPro'); });
+            });
+            listContainer.querySelectorAll('.promax-toggle-btn').forEach(function(btn) {
+                btn.addEventListener('click', function() { adminToggleField(this.getAttribute('data-email'), 'isProMax'); });
+            });
+            listContainer.querySelectorAll('.delete-user-btn').forEach(function(btn) {
+                btn.addEventListener('click', function() { adminDeleteUser(this.getAttribute('data-email')); });
+            });
+        }
+
+        function adminToggleField(email, field) {
+            const user = registeredUsers.find(u => u.email === email);
+            if (!user) return;
+            user[field] = !user[field];
+            if (field === 'isProMax' && user.isProMax) {
+                user.isPro = true;
+            }
+            localStorage.setItem('kyber_registered_users', JSON.stringify(registeredUsers));
+            if (currentUser && currentUser.email === email) {
+                currentUser = user;
+                updateAuthUI();
+            }
+            renderAdminUsersList();
+            showToast("Обновлено для " + user.nickname);
+        }
+
+        function adminDeleteUser(email) {
+            registeredUsers = registeredUsers.filter(u => u.email !== email);
+            localStorage.setItem('kyber_registered_users', JSON.stringify(registeredUsers));
+            localStorage.removeItem('kyber_chats_' + email);
+            if (currentUser && currentUser.email === email) {
+                currentUser = null;
+                localStorage.removeItem('kyber_current_user_email');
+                updateAuthUI();
+                loadChatsFromDB();
+            }
+            renderAdminUsersList();
+            showToast("Аккаунт удалён.");
+        }
+
+        function applyModelVisuals(model) {
+            currentModel = model;
+            const titleEl = document.getElementById('model-name-text');
+            const boltIcon = document.getElementById('model-bolt-icon');
+            const selectorBtn = document.getElementById('model-selector-btn');
+            const checkFree = document.getElementById('check-free');
+            const checkPro = document.getElementById('check-pro');
+            const checkProMax = document.getElementById('check-promax');
+
+            checkFree.classList.add('hidden');
+            checkPro.classList.add('hidden');
+            checkProMax.classList.add('hidden');
+
+            if (model === 'promax') {
+                titleEl.innerText = 'Pro Max';
+                boltIcon.className = "fa-solid fa-fire text-amber-300 text-[11px]";
+                boltIcon.classList.remove('hidden');
+                selectorBtn.className = "flex items-center space-x-2 text-xs font-semibold text-white bg-gradient-to-r from-amber-600/80 to-orange-600/80 hover:from-amber-600 hover:to-orange-600 border border-amber-400/40 px-3.5 py-1.5 rounded-full transition duration-300 shadow-md";
+                checkProMax.classList.remove('hidden');
+            } else if (model === 'pro') {
+                titleEl.innerText = 'Pro';
+                boltIcon.className = "fa-solid fa-bolt text-amber-300 text-[11px]";
+                boltIcon.classList.remove('hidden');
+                selectorBtn.className = "flex items-center space-x-2 text-xs font-semibold text-white bg-gradient-to-r from-blue-600/80 to-indigo-600/80 hover:from-blue-600 hover:to-indigo-600 border border-blue-400/40 px-3.5 py-1.5 rounded-full transition duration-300 shadow-md";
+                checkPro.classList.remove('hidden');
+            } else {
+                titleEl.innerText = 'Free';
+                boltIcon.classList.add('hidden');
+                selectorBtn.className = "flex items-center space-x-2 text-xs font-semibold text-white bg-kyber-card hover:bg-kyber-cardHover border border-kyber-border/80 px-3.5 py-1.5 rounded-full transition duration-300 shadow-md";
+                checkFree.classList.remove('hidden');
+            }
+        }
+
+        function switchModel(model) {
+            document.getElementById('model-dropdown').classList.add('hidden');
+            
+            if (model === 'promax') {
+                if (currentUser && currentUser.isProMax) {
+                    applyModelVisuals('promax');
+                    showToast("Выбран тариф Pro Max 🔥");
+                } else {
+                    applyModelVisuals(currentUser && currentUser.isPro && currentModel === 'pro' ? 'pro' : 'free');
+                    openTierModal('promax');
+                }
+            } else if (model === 'pro') {
+                if (currentUser && (currentUser.isPro || currentUser.isProMax)) {
+                    applyModelVisuals('pro');
+                    showToast("Выбран тариф Pro ⚡");
+                } else {
+                    applyModelVisuals('free');
+                    openTierModal('pro');
+                }
+            } else {
+                applyModelVisuals('free');
+                showToast("Выбран тариф Free");
+            }
+        }
+
+        function openTierModal(tier) {
+            const title = document.getElementById('pro-modal-title');
+            const subtitle = document.getElementById('pro-modal-subtitle');
+            const price = document.getElementById('pro-modal-price');
+            const tag = document.getElementById('pro-modal-tag');
+            const features = document.getElementById('pro-modal-features');
+            const buyText = document.getElementById('telegram-buy-text');
+
+            if (tier === 'promax') {
+                title.innerText = 'Kyber Pro Max 🔥';
+                subtitle.innerText = 'Улучшенный флагманский режим ИИ';
+                price.innerText = '599 ₽';
+                tag.innerText = 'Максимум';
+                tag.className = 'text-xs bg-amber-500/20 text-amber-300 border border-amber-500/30 font-semibold px-2.5 py-1 rounded-full';
+                features.innerHTML = `
+                    <div>• <b>Много умеет:</b> Решает сложные задачи, пишет код, анализирует идеи и помогает в любых темах.</div>
+                    <div>• <b>Лучше ассоциирует:</b> Глубоко связывает факты, контекст и скрытые закономерности.</div>
+                    <div>• <b>Больше думает:</b> Усиленный разбор сложных логических и многошаговых задач.</div>
+                    <div>• <b>Быстро отвечает:</b> Оперативная генерация развёрнутых и точных ответов.</div>
+                `;
+                buyText.innerText = 'Купить Pro Max за 599 ₽ в Telegram (@Kyberproject)';
+            } else {
+                title.innerText = 'Kyber Pro ⚡';
+                subtitle.innerText = 'Премиальный доступ к ИИ';
+                price.innerText = '150 ₽';
+                tag.innerText = 'Хит продаж';
+                tag.className = 'text-xs bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-semibold px-2.5 py-1 rounded-full';
+                features.innerHTML = `
+                    <div>• <b>Модель Pro:</b> Глубокий анализ и точные ответы.</div>
+                    <div>• <b>Программирование:</b> Экспертный код на <b>C++, HTML, Java, Python</b>.</div>
+                    <div>• <b>Безлимит:</b> Отсутствие дневных лимитов и высокая скорость.</div>
+                `;
+                buyText.innerText = 'Купить Pro за 150 ₽ в Telegram (@Kyberproject)';
+            }
+
+            document.getElementById('pro-modal').classList.remove('hidden');
+        }
+
+        function closeProModal() {
+            document.getElementById('pro-modal').classList.add('hidden');
+        }
+
+        function redirectToTelegramPro() {
+            closeProModal();
+            window.open('https://t.me/Kyberproject', '_blank');
+            showToast("Напишите @Kyberproject в Telegram для активации тарифа.");
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').innerText = message;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(closeToast, 4000);
+        }
+
+        function closeToast() {
+            const toast = document.getElementById('toast');
+            toast.classList.add('hidden');
+            toast.classList.remove('flex');
+        }
+
+        function autoResizeTextarea(el) {
+            el.style.height = 'auto';
+            el.style.height = Math.min(el.scrollHeight, 144) + 'px';
+        }
+
+        function startNewChat() {
+            if (isGenerating) return;
+            activeChatId = 'chat-' + Date.now();
+            chatHistory.unshift({ id: activeChatId, title: 'Новый чат', messages: [] });
+            saveChatsToDB();
+            renderHistoryList();
+            
+            document.getElementById('messages-container').innerHTML = '';
+            document.getElementById('welcome-view').classList.remove('hidden');
+            document.getElementById('messages-container').classList.add('hidden');
+            document.getElementById('chat-input').value = '';
+            autoResizeTextarea(document.getElementById('chat-input'));
+            closeSidebar();
+        }
+
+        function selectChat(id, shouldCloseSidebar = true) {
+            if (isGenerating) return;
+            activeChatId = id;
+            renderHistoryList();
+            
+            const chat = chatHistory.find(c => c.id === id);
+            const container = document.getElementById('messages-container');
+            container.innerHTML = '';
+            
+            if (chat && chat.messages.length > 0) {
+                document.getElementById('welcome-view').classList.add('hidden');
+                container.classList.remove('hidden');
+                chat.messages.forEach(function(m) {
+                    if (m.role === 'user') appendUserMessage(m.text);
+                    else appendAIMessage(m.text);
+                });
+                scrollToBottom();
+            } else {
+                document.getElementById('welcome-view').classList.remove('hidden');
+                container.classList.add('hidden');
+            }
+            if (shouldCloseSidebar) closeSidebar();
+        }
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        // Ровный пословный вывод средней скорости без размытия и без повторного парсинга Markdown по кускам
+        async function revealAIMessageSmoothly(content) {
+            const container = document.getElementById('messages-container');
+            const div = document.createElement('div');
+            div.className = 'flex items-start space-x-3 smooth-bubble-enter';
+            div.innerHTML = `
+                <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-blue-600 to-kyber-accent flex items-center justify-center font-bold text-xs text-white shrink-0 mt-1 shadow-md">K</div>
+                <div class="flex-1 overflow-hidden">
+                    <div class="bg-kyber-sidebar border border-kyber-border/60 text-kyber-textPrimary p-4 rounded-3xl rounded-tl-sm text-sm leading-relaxed markdown-body plain-stream-text shadow-sm break-words"></div>
+                </div>`;
+            container.appendChild(div);
+            const bubble = div.querySelector('div.markdown-body');
+
+            const text = String(content);
+            const tokens = text.split(/(\s+)/);
+            const wordsPerStep = tokens.length > 350 ? 2 : 1;
+            const stepDelay = 38;
+
+            for (let i = 0; i < tokens.length; i += wordsPerStep) {
+                bubble.textContent += tokens.slice(i, i + wordsPerStep).join('');
+                scrollToBottom();
+                await sleep(stepDelay);
+            }
+
+            // Один раз в самом конце рендерим Markdown и подсветку кода
+            bubble.classList.remove('plain-stream-text');
+            bubble.innerHTML = (typeof marked !== 'undefined') ? marked.parse(text) : escapeHtml(text);
+            if (typeof hljs !== 'undefined') {
+                bubble.querySelectorAll('pre code').forEach(function(b) { hljs.highlightElement(b); });
+            }
+            scrollToBottom();
+        }
+
+        async function sendMessage() {
+            if (isGenerating) return;
+            const input = document.getElementById('chat-input');
+            const messageText = input.value.trim();
+            if (!messageText) return;
+
+            if (!activeChatId) {
+                activeChatId = 'chat-' + Date.now();
+                chatHistory.unshift({ id: activeChatId, title: messageText.slice(0, 24) + '...', messages: [] });
+            }
+
+            const currentChat = chatHistory.find(c => c.id === activeChatId);
+            if (currentChat) {
+                if (currentChat.title === 'Новый чат') {
+                    currentChat.title = messageText.slice(0, 24) + '...';
+                }
+                currentChat.messages.push({ role: 'user', text: messageText });
+                saveChatsToDB();
+            }
+
+            document.getElementById('welcome-view').classList.add('hidden');
+            const messagesContainer = document.getElementById('messages-container');
+            messagesContainer.classList.remove('hidden');
+
+            input.value = '';
+            autoResizeTextarea(input);
+
+            appendUserMessage(messageText);
+
+            const loadingId = 'loading-' + Date.now();
+            appendLoadingMessage(loadingId);
+            scrollToBottom();
+
+            isGenerating = true;
+            const aiResponseText = await fetchGeminiResponse(currentChat ? currentChat.messages : [{ role: 'user', text: messageText }]);
+            
+            removeLoadingMessage(loadingId);
+
+            if (currentChat) {
+                currentChat.messages.push({ role: 'ai', text: aiResponseText });
+                saveChatsToDB();
+            }
+
+            await revealAIMessageSmoothly(aiResponseText);
+            isGenerating = false;
+            renderHistoryList();
+            scrollToBottom();
+        }
+
+        async function fetchGeminiResponse(messages) {
+            if (!GEMINI_API_KEY || GEMINI_API_KEY === "ВСТАВЬ_СЮДА_СВОЙ_API_КЛЮЧ") {
+                return "⚠️ **API-токен не установлен.**\n\nОткрой файл в редакторе, найди переменную `GEMINI_API_KEY` в начале скрипта и вставь свой ключ.";
+            }
+
+            if (GEMINI_API_KEY.startsWith("sk-bl-")) {
+                const bazaarModel = (currentModel === 'promax' || currentModel === 'pro') ? 'gpt-4o' : 'auto:free';
+                const systemPrompt = currentModel === 'promax'
+                    ? "Ты работаешь в режиме Kyber Pro Max: отвечай быстро, по делу и максимально глубоко. Тщательно продумывай сложные задачи, находи сильные ассоциации и связи между идеями и предлагай универсальные, практичные решения."
+                    : "Ты полезный ИИ-ассистент KyberAI. Отвечай чётко и по делу.";
+
+                const bazaarMessages = [
+                    { role: "system", content: systemPrompt },
+                    ...messages.map(m => ({
+                        role: m.role === 'user' ? 'user' : 'assistant',
+                        content: m.text
+                    }))
+                ];
+
+                try {
+                    const response = await fetch(`${BAZAARLINK_BASE_URL}/chat/completions`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${GEMINI_API_KEY}`
+                        },
+                        body: JSON.stringify({
+                            model: bazaarModel,
+                            messages: bazaarMessages
+                        })
+                    });
+
+                    const data = await response.json();
+                    if (!response.ok) {
+                        const errMsg = data.error?.message || data.message || "Неизвестная ошибка API";
+                        return `❌ **Ошибка KyberAI:** ${errMsg}`;
+                    }
+
+                    return data.choices?.[0]?.message?.content?.trim() || "Пустой ответ от сервера KyberAI.";
+                } catch (error) {
+                    return `❌ **Ошибка сети:** Не удалось подключиться к серверу KyberAI (${error.message}).`;
+                }
+            }
+
+            if (GEMINI_API_KEY.startsWith("gsk_")) {
+                const groqModel = (currentModel === 'promax' || currentModel === 'pro') ? 'llama-3.3-70b-versatile' : 'llama-3.1-8b-instant';
+                const systemPrompt = currentModel === 'promax'
+                    ? "Ты работаешь в режиме Kyber Pro Max: отвечай быстро, по делу и максимально глубоко. Тщательно продумывай сложные задачи, находи сильные ассоциации и связи между идеями и предлагай универсальные, практичные решения."
+                    : "Ты полезный ИИ-ассистент KyberAI. Отвечай чётко и по делу.";
+
+                const groqMessages = [
+                    { role: "system", content: systemPrompt },
+                    ...messages.map(m => ({
+                        role: m.role === 'user' ? 'user' : 'assistant',
+                        content: m.text
+                    }))
+                ];
+
+                try {
+                    const response = await fetch(`${GROQ_BASE_URL}/chat/completions`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${GEMINI_API_KEY}`
+                        },
+                        body: JSON.stringify({
+                            model: groqModel,
+                            messages: groqMessages
+                        })
+                    });
+
+                    const data = await response.json();
+                    if (!response.ok) {
+                        const errMsg = data.error?.message || data.message || "Неизвестная ошибка API";
+                        return `❌ **Ошибка KyberAI:** ${errMsg}`;
+                    }
+
+                    return data.choices?.[0]?.message?.content?.trim() || "Пустой ответ от сервера KyberAI.";
+                } catch (error) {
+                    return `❌ **Ошибка сети:** Не удалось подключиться к серверу KyberAI (${error.message}).`;
+                }
+            }
+
+            if (GEMINI_API_KEY.startsWith("sk-ms-")) {
+                const kimiModel = currentModel === 'promax' ? 'moonshot-v1-128k' : (currentModel === 'pro' ? 'moonshot-v1-32k' : 'moonshot-v1-8k');
+                const systemPrompt = currentModel === 'promax'
+                    ? "Ты работаешь в режиме Kyber Pro Max: отвечай быстро, по делу и максимально глубоко. Тщательно продумывай сложные задачи, находи сильные ассоциации и связи между идеями и предлагай универсальные, практичные решения."
+                    : "Ты полезный ИИ-ассистент KyberAI. Отвечай чётко и по делу.";
+
+                const kimiMessages = [
+                    { role: "system", content: systemPrompt },
+                    ...messages.map(m => ({
+                        role: m.role === 'user' ? 'user' : 'assistant',
+                        content: m.text
+                    }))
+                ];
+
+                try {
+                    const response = await fetch(`${KIMI_BASE_URL}/chat/completions`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${GEMINI_API_KEY}`
+                        },
+                        body: JSON.stringify({
+                            model: kimiModel,
+                            messages: kimiMessages
+                        })
+                    });
+
+                    const data = await response.json();
+                    if (!response.ok) {
+                        const errMsg = data.error?.message || data.message || "Неизвестная ошибка API";
+                        return `❌ **Ошибка KyberAI:** ${errMsg}`;
+                    }
+
+                    return data.choices?.[0]?.message?.content?.trim() || "Пустой ответ от сервера KyberAI.";
+                } catch (error) {
+                    return `❌ **Ошибка сети:** Не удалось подключиться к серверу KyberAI (${error.message}).`;
+                }
+            }
+
+            if (GEMINI_API_KEY.startsWith("mstrl_")) {
+                const mistralModel = (currentModel === 'promax' || currentModel === 'pro') ? 'mistral-large-latest' : 'mistral-small-latest';
+                const systemPrompt = currentModel === 'promax'
+                    ? "Ты работаешь в режиме Kyber Pro Max: отвечай быстро, по делу и максимально глубоко. Тщательно продумывай сложные задачи, находи сильные ассоциации и связи между идеями и предлагай универсальные, практичные решения."
+                    : "Ты полезный ИИ-ассистент KyberAI. Отвечай чётко и по делу.";
+
+                const mistralMessages = [
+                    { role: "system", content: systemPrompt },
+                    ...messages.map(m => ({
+                        role: m.role === 'user' ? 'user' : 'assistant',
+                        content: m.text
+                    }))
+                ];
+
+                try {
+                    const response = await fetch(`${MISTRAL_BASE_URL}/chat/completions`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${GEMINI_API_KEY}`
+                        },
+                        body: JSON.stringify({
+                            model: mistralModel,
+                            messages: mistralMessages
+                        })
+                    });
+
+                    const data = await response.json();
+                    if (!response.ok) {
+                        const errMsg = data.message || data.error?.message || "Неизвестная ошибка API";
+                        return `❌ **Ошибка KyberAI:** ${errMsg}`;
+                    }
+
+                    return data.choices?.[0]?.message?.content?.trim() || "Пустой ответ от сервера KyberAI.";
+                } catch (error) {
+                    return `❌ **Ошибка сети:** Не удалось подключиться к серверу KyberAI (${error.message}).`;
+                }
+            }
+
+            if (GEMINI_API_KEY.startsWith("sk-or-")) {
+                const openRouterModel = currentModel === 'promax' ? 'openai/gpt-4o' : (currentModel === 'pro' ? 'openai/gpt-4o-mini' : 'openrouter/free');
+                const systemPrompt = currentModel === 'promax'
+                    ? "Ты работаешь в режиме Kyber Pro Max: отвечай быстро, по делу и максимально глубоко. Тщательно продумывай сложные задачи, находи сильные ассоциации и связи между идеями и предлагай универсальные, практичные решения."
+                    : "Ты полезный ИИ-ассистент KyberAI. Отвечай чётко и по делу.";
+
+                const orMessages = [
+                    { role: "system", content: systemPrompt },
+                    ...messages.map(m => ({
+                        role: m.role === 'user' ? 'user' : 'assistant',
+                        content: m.text
+                    }))
+                ];
+
+                try {
+                    const response = await fetch(`${OPENROUTER_BASE_URL}/chat/completions`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${GEMINI_API_KEY}`,
+                            'HTTP-Referer': window.location.origin || 'https://kyber.local',
+                            'X-Title': 'KyberAI'
+                        },
+                        body: JSON.stringify({
+                            model: openRouterModel,
+                            messages: orMessages
+                        })
+                    });
+
+                    const data = await response.json();
+                    if (!response.ok) {
+                        const errMsg = data.error?.message || "Неизвестная ошибка API";
+                        return `❌ **Ошибка KyberAI:** ${errMsg}`;
+                    }
+
+                    return data.choices?.[0]?.message?.content?.trim() || "Пустой ответ от сервера KyberAI.";
+                } catch (error) {
+                    return `❌ **Ошибка сети:** Не удалось подключиться к серверу KyberAI (${error.message}).`;
+                }
+            }
+
+            if (GEMINI_API_KEY.startsWith("key_") || GEMINI_API_KEY.startsWith("sk-")) {
+                const gptModel = currentModel === 'promax' ? 'gpt-4o' : (currentModel === 'pro' ? 'gpt-4o' : 'gpt-4o-mini');
+                const systemPrompt = currentModel === 'promax'
+                    ? "Ты работаешь в режиме Kyber Pro Max: отвечай быстро, по делу и максимально глубоко. Тщательно продумывай сложные задачи, находи сильные ассоциации и связи между идеями и предлагай универсальные, практичные решения."
+                    : "Ты полезный ИИ-ассистент KyberAI. Отвечай чётко и по делу.";
+
+                const gptMessages = [
+                    { role: "system", content: systemPrompt },
+                    ...messages.map(m => ({
+                        role: m.role === 'user' ? 'user' : 'assistant',
+                        content: m.text
+                    }))
+                ];
+
+                try {
+                    const response = await fetch(`${OPENAI_COMPATIBLE_BASE_URL}/chat/completions`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${GEMINI_API_KEY}`
+                        },
+                        body: JSON.stringify({
+                            model: gptModel,
+                            messages: gptMessages
+                        })
+                    });
+
+                    const data = await response.json();
+                    if (!response.ok) {
+                        const errMsg = data.error?.message || "Неизвестная ошибка API";
+                        return `❌ **Ошибка KyberAI:** ${errMsg}`;
+                    }
+
+                    return data.choices?.[0]?.message?.content?.trim() || "Пустой ответ от сервера KyberAI.";
+                } catch (error) {
+                    return `❌ **Ошибка сети:** Не удалось подключиться к серверу KyberAI (${error.message}).`;
+                }
+            }
+
+            const modelName = (currentModel === 'promax' || currentModel === 'pro') ? 'gemini-2.5-pro' : 'gemini-2.5-flash';
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${GEMINI_API_KEY}`;
+
+            const contents = messages.map(m => ({
+                role: m.role === 'user' ? 'user' : 'model',
+                parts: [{ text: m.text }]
+            }));
+
+            const payload = { contents: contents };
+
+            if (currentModel === 'promax') {
+                payload.systemInstruction = {
+                    parts: [{
+                        text: "Ты работаешь в режиме Kyber Pro Max: отвечай быстро, по делу и максимально глубоко. Тщательно продумывай сложные задачи, находи сильные ассоциации и связи между идеями и предлагай универсальные, практичные решения."
+                    }]
+                };
+                payload.generationConfig = {
+                    thinkingConfig: { thinkingBudget: 4096 }
+                };
+            }
+
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    const errMsg = data.error?.message || "Неизвестная ошибка API";
+                    return `❌ **Ошибка KyberAI:** ${errMsg}`;
+                }
+
+                const parts = data.candidates?.[0]?.content?.parts || [];
+                const reply = parts.map(p => p.text || '').join('\n').trim();
+                return reply || "Пустой ответ от сервера KyberAI.";
+            } catch (error) {
+                return `❌ **Ошибка сети:** Не удалось подключиться к серверу KyberAI (${error.message}).`;
+            }
+        }
+
+        function appendUserMessage(text) {
+            const container = document.getElementById('messages-container');
+            const div = document.createElement('div');
+            div.className = 'flex justify-end smooth-bubble-enter';
+            div.innerHTML = `<div class="max-w-[85%] md:max-w-[75%] bg-kyber-userBubble border border-kyber-border/60 text-kyber-textPrimary px-4 py-3 rounded-3xl rounded-tr-sm text-sm leading-relaxed shadow-sm break-words">${escapeHtml(text)}</div>`;
+            container.appendChild(div);
+        }
+
+        function appendLoadingMessage(id) {
+            const container = document.getElementById('messages-container');
+            const div = document.createElement('div');
+            div.id = id;
+            div.className = 'flex items-start space-x-3 smooth-bubble-enter';
+            const statusText = 'KyberAI';
+            div.innerHTML = `
+                <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-blue-600 to-kyber-accent flex items-center justify-center font-bold text-xs text-white shrink-0 mt-1 shadow-md">K</div>
+                <div class="bg-kyber-sidebar border border-kyber-border/60 px-4 py-3 rounded-3xl rounded-tl-sm flex items-center space-x-3">
+                    <div class="dot-pulse flex space-x-1"><span></span><span></span><span></span></div>
+                    <span class="text-xs text-kyber-textSecondary">${statusText}</span>
+                </div>`;
+            container.appendChild(div);
+        }
+
+        function removeLoadingMessage(id) {
+            const el = document.getElementById(id);
+            if (el) el.remove();
+        }
+
+        function appendAIMessage(content) {
+            const container = document.getElementById('messages-container');
+            const div = document.createElement('div');
+            div.className = 'flex items-start space-x-3 smooth-bubble-enter';
+            const parsedHtml = (typeof marked !== 'undefined') ? marked.parse(content) : escapeHtml(content);
+            div.innerHTML = `
+                <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-blue-600 to-kyber-accent flex items-center justify-center font-bold text-xs text-white shrink-0 mt-1 shadow-md">K</div>
+                <div class="flex-1 overflow-hidden">
+                    <div class="bg-kyber-sidebar border border-kyber-border/60 text-kyber-textPrimary p-4 rounded-3xl rounded-tl-sm text-sm leading-relaxed markdown-body shadow-sm break-words">
+                        ${parsedHtml}
+                    </div>
+                </div>`;
+            container.appendChild(div);
+            if (typeof hljs !== 'undefined') {
+                div.querySelectorAll('pre code').forEach(function(b) { hljs.highlightElement(b); });
+            }
+        }
+
+        function renderHistoryList() {
+            const list = document.getElementById('history-list');
+            list.innerHTML = '';
+            
+            if (!chatHistory || chatHistory.length === 0) {
+                list.innerHTML = '<div class="px-3 py-2 text-xs text-kyber-textSecondary/50">Нет недавних чатов</div>';
+                return;
+            }
+
+            chatHistory.forEach(function(chat) {
+                const isActive = chat.id === activeChatId;
+                const item = document.createElement('div');
+                item.className = 'group flex items-center justify-between w-full px-3 py-2 rounded-xl text-xs transition duration-200 cursor-pointer ' + (isActive ? 'bg-kyber-card text-white font-medium' : 'text-kyber-textSecondary hover:text-white hover:bg-kyber-card');
+                item.innerHTML = `
+                    <div class="chat-select-trigger flex items-center space-x-2 truncate flex-1" data-id="${chat.id}">
+                        <i class="fa-regular fa-message text-[11px] text-kyber-accent"></i>
+                        <span class="truncate">${escapeHtml(chat.title)}</span>
+                    </div>
+                    <button type="button" class="chat-delete-btn text-kyber-textSecondary hover:text-red-400 p-1.5 transition" data-id="${chat.id}" title="Удалить чат">
+                        <i class="fa-solid fa-trash-can text-[11px]"></i>
+                    </button>
+                `;
+                list.appendChild(item);
+            });
+
+            list.querySelectorAll('.chat-select-trigger').forEach(function(el) {
+                el.addEventListener('click', function() { selectChat(this.getAttribute('data-id'), true); });
+            });
+            list.querySelectorAll('.chat-delete-btn').forEach(function(btn) {
+                btn.addEventListener('click', function(e) { deleteChat(this.getAttribute('data-id'), e); });
+            });
+        }
+
+        function deleteChat(id, event) {
+            if (event) {
+                event.stopPropagation();
+                event.preventDefault();
+            }
+            chatHistory = chatHistory.filter(c => c.id !== id);
+            saveChatsToDB();
+            if (activeChatId === id) {
+                activeChatId = null;
+                document.getElementById('messages-container').innerHTML = '';
+                document.getElementById('welcome-view').classList.remove('hidden');
+                document.getElementById('messages-container').classList.add('hidden');
+            }
+            renderHistoryList();
+        }
+
+        function escapeHtml(string) {
+            return String(string).replace(/[&<>"']/g, function(s) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s];
+            });
+        }
+
+        function scrollToBottom() {
+            const scrollArea = document.getElementById('chat-scroll-area');
+            scrollArea.scrollTop = scrollArea.scrollHeight;
+        }
+    </script>
+</body>
+</html>
